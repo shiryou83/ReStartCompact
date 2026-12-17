@@ -158,7 +158,7 @@
   "StatusLayoutReset": "已還原預設配置。",
   "ResetLayout": "還原預設配置",
   "SettingsCloseOnDeactivate": "切換至其他應用程式時關閉",
-  "SearchHint": "輸入應用程式、設定或已索引檔案名稱的一部分。",
+  "SearchHint": "輸入應用程式、設定或已索引檔案名稱的一部分。以 > 開頭為系統命令，以 ? 開頭為網頁搜尋，以 / 開頭為檔案。",
   "RenameTile": "重新命名",
   "SettingsAppearance": "外觀",
   "TileLarge": "大",

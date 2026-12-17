@@ -158,7 +158,7 @@
   "StatusLayoutReset": "기본 레이아웃이 복원되었습니다.",
   "ResetLayout": "기본 레이아웃 복원",
   "SettingsCloseOnDeactivate": "다른 앱으로 전환하면 닫기",
-  "SearchHint": "앱, 설정 또는 인덱싱된 파일 이름의 일부를 입력하세요.",
+  "SearchHint": "앱, 설정 또는 인덱싱된 파일 이름의 일부를 입력하세요. 앞에 >를 붙이면 시스템 명령, ?는 웹, /는 파일을 검색합니다.",
   "RenameTile": "이름 바꾸기",
   "SettingsAppearance": "모양",
   "TileLarge": "크게",

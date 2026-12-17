@@ -158,7 +158,7 @@
   "StatusLayoutReset": "Se restauró la distribución predeterminada.",
   "ResetLayout": "Restaurar distribución predeterminada",
   "SettingsCloseOnDeactivate": "Cerrar al cambiar a otra aplicación",
-  "SearchHint": "Escribe parte del nombre de una aplicación, configuración o archivo indexado.",
+  "SearchHint": "Escribe parte del nombre de una aplicación, configuración o archivo indexado. Empieza con > para comandos del sistema, ? para la web o / para archivos.",
   "RenameTile": "Cambiar nombre",
   "SettingsAppearance": "Apariencia",
   "TileLarge": "Grande",

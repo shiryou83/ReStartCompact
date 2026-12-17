@@ -158,7 +158,7 @@
   "StatusLayoutReset": "Disposition par défaut restaurée.",
   "ResetLayout": "Restaurer la disposition par défaut",
   "SettingsCloseOnDeactivate": "Fermer lors du passage à une autre application",
-  "SearchHint": "Saisissez une partie du nom d’une application, d’un paramètre ou d’un fichier indexé.",
+  "SearchHint": "Saisissez une partie du nom d’une application, d’un paramètre ou d’un fichier indexé. Commencez par > pour les commandes système, ? pour le Web ou / pour les fichiers.",
   "RenameTile": "Renommer",
   "SettingsAppearance": "Apparence",
   "TileLarge": "Grande",

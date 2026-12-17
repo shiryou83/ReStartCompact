@@ -107,6 +107,38 @@ public partial class MainWindow
             fixture.SetSmokeSearch("7-zip"); fixture.UpdateLayout();
             Check(!fixture.SearchResults.Items.OfType<Button>().Any(b => b.Tag as string == "restart:search:calculator"), "A name containing a dash was answered as arithmetic.");
             fixture.SetSmokeSearch("Gamma"); fixture.UpdateLayout();
+            string? RowName(string id) => fixture.SearchResults.Items.OfType<Button>().FirstOrDefault(b => b.Tag as string == id) is { } b ? AutomationProperties.GetName(b) : null;
+            fixture.Document.Preferences.Language = "en"; fixture.ApplyAppearance();
+            var ran = new List<StartSessionAction>(); var confirm = false;
+            fixture._sessionStateFixture = () => new(true, true, true, true, true, true, false);
+            fixture._sessionActionFixture = ran.Add; fixture._sessionConfirmationFixture = () => confirm;
+            fixture.SetSmokeSearch(">lock"); fixture.UpdateLayout();
+            Check(RowName("restart:command:Lock") != null && fixture.SearchResults.Items.OfType<Button>().All(b => b.Tag is string) && fixture.SearchBox.IsKeyboardFocused,
+                "The > prefix did not show only session commands.");
+            Key(System.Windows.Input.Key.Enter);
+            Check(ran.SequenceEqual(new[] { StartSessionAction.Lock }), "Enter on > lock did not run the lock command.");
+            fixture.SetSmokeSearch(">shut"); fixture.UpdateLayout();
+            Check(((fixture.SearchResults.SelectedItem as Button)?.Tag as string) == "restart:command:Shutdown", "> shut did not select the shutdown command.");
+            Key(System.Windows.Input.Key.Enter);
+            Check(ran.Count == 1, "A power command ran without confirmation.");
+            confirm = true; Key(System.Windows.Input.Key.Enter);
+            Check(ran.SequenceEqual(new[] { StartSessionAction.Lock, StartSessionAction.Shutdown }), "A confirmed power command did not run.");
+            fixture.SetSmokeSearch(">"); fixture.UpdateLayout();
+            Check(fixture.SearchResults.Items.Count >= 6, "A bare > prefix did not list every session command.");
+            fixture.SetSmokeSearch(">zzzz"); fixture.UpdateLayout();
+            Check(fixture.SearchResults.Items.OfType<Button>().All(b => b.Tag is not string id || !id.StartsWith("restart:command:", StringComparison.Ordinal)), "An unmatched command query listed commands.");
+            fixture._sessionStateFixture = null; fixture._sessionActionFixture = null; fixture._sessionConfirmationFixture = null;
+            var opened = new List<Uri>();
+            fixture.Document.Preferences.ShowWebSearch = true; fixture._webSearchFixture = uri => { opened.Add(uri); return true; };
+            fixture.SetSmokeSearch("?blue sky"); fixture.UpdateLayout();
+            Check(fixture.SearchResults.Items.OfType<Button>().All(b => b.Tag is string) && ((fixture.SearchResults.SelectedItem as Button)?.Tag as string) == "restart:search:web",
+                "The ? prefix did not select a web-only result.");
+            Key(System.Windows.Input.Key.Enter);
+            Check(opened.Count == 1 && opened[0].Query == "?q=blue%20sky", "The ? prefix searched for the prefix itself or the wrong text.");
+            fixture.SetSmokeSearch("/Editor"); fixture.UpdateLayout();
+            Check(!fixture.SearchResults.Items.OfType<Button>().Any(b => b.Tag is AppEntry) && fixture.SearchResults.SelectedItem == null, "The / prefix still listed apps.");
+            fixture.Document.Preferences.ShowWebSearch = false; fixture._webSearchFixture = null;
+            fixture.SetSmokeSearch("Gamma"); fixture.UpdateLayout();
             foreach (var tag in L.SupportedLanguages)
                 foreach (var theme in new[] { ReStart.Core.ThemeMode.Dark, ReStart.Core.ThemeMode.Light })
                 {

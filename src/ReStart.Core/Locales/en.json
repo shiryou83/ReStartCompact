@@ -158,7 +158,7 @@
   "StatusLayoutReset": "Default layout restored.",
   "ResetLayout": "Restore default layout",
   "SettingsCloseOnDeactivate": "Close when switching to another app",
-  "SearchHint": "Type part of an app, setting or indexed filename.",
+  "SearchHint": "Type part of an app, setting or indexed filename. Start with > for system commands, ? for the web or / for files.",
   "RenameTile": "Rename",
   "SettingsAppearance": "Appearance",
   "TileLarge": "Large",

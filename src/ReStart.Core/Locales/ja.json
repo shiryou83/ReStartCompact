@@ -158,7 +158,7 @@
   "StatusLayoutReset": "初期レイアウトに戻しました。",
   "ResetLayout": "初期レイアウトに戻す",
   "SettingsCloseOnDeactivate": "別のアプリに切り替えたら閉じる",
-  "SearchHint": "アプリ、設定、インデックス済みファイルの名前の一部を入力してください。",
+  "SearchHint": "アプリ、設定、インデックス済みファイルの名前の一部を入力してください。先頭に > でシステムコマンド、? でWeb、/ でファイルを検索します。",
   "RenameTile": "名前を変更",
   "SettingsAppearance": "外観",
   "TileLarge": "大",

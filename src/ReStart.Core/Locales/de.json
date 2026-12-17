@@ -158,7 +158,7 @@
   "StatusLayoutReset": "Standardlayout wiederhergestellt.",
   "ResetLayout": "Standardlayout wiederherstellen",
   "SettingsCloseOnDeactivate": "Beim Wechsel zu einer anderen App schließen",
-  "SearchHint": "Teil eines App-, Einstellungs- oder indizierten Dateinamens eingeben.",
+  "SearchHint": "Teil eines App-, Einstellungs- oder indizierten Dateinamens eingeben. Mit > für Systembefehle, ? für das Web oder / für Dateien beginnen.",
   "RenameTile": "Umbenennen",
   "SettingsAppearance": "Darstellung",
   "TileLarge": "Groß",

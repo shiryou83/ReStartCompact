@@ -60,7 +60,8 @@ public partial class MainWindow
     private void RefreshSearchResultsCore()
     {
         var query = SearchBox.Text.Trim();
-        ScheduleIndexedSearch(query);
+        var prefix = SearchPrefix.Parse(query);
+        ScheduleIndexedSearch(prefix.Scope is SearchScope.Everything or SearchScope.Files ? prefix.Text : "");
         var selected = SearchResults.SelectedItem as Button;
         var selectedId = query == _renderedSearchQuery && (selected?.Tag is AppEntry || _searchSelectionExplicit)
             ? SearchResultKey(selected) : null;
@@ -70,27 +71,30 @@ public partial class MainWindow
         _renderedSearchQuery = query;
         SearchResultHint.Visibility = Visibility.Collapsed;
         SearchResultHeading.Text = "";
-        WebSearchButton = SearchAction("restart:search:web", L.F(K.SearchWebFor, query), "\uE774", OpenWebSearch);
+        WebSearchButton = SearchAction("restart:search:web", L.F(K.SearchWebFor, prefix.Text), "\uE774", OpenWebSearch);
         WindowsSearchButton = SearchAction("restart:search:windows", L.T(K.SearchInWindows), "\uE721", OpenWindowsSearch);
-        WindowsSearchButton.Visibility = query.Length > 0 && Document.Preferences.ShowWindowsSearchHandoff && CanHandoffToWindows ? Visibility.Visible : Visibility.Collapsed;
+        WindowsSearchButton.Visibility = prefix.Text.Length > 0 && prefix.Scope is SearchScope.Everything or SearchScope.Files && Document.Preferences.ShowWindowsSearchHandoff && CanHandoffToWindows ? Visibility.Visible : Visibility.Collapsed;
         WindowsSearchButton.ToolTip = L.T(K.WindowsSearchHandoffHelp);
-        WebSearchButton.Visibility = Document.Preferences.ShowWebSearch && WebSearchQuery.Build(query) != null ? Visibility.Visible : Visibility.Collapsed;
+        WebSearchButton.Visibility = Document.Preferences.ShowWebSearch && prefix.Scope is SearchScope.Everything or SearchScope.Web && WebSearchQuery.Build(prefix.Text) != null ? Visibility.Visible : Visibility.Collapsed;
         WebSearchButton.ToolTip = L.T(K.WebSearchHelp);
         if (query.Length == 0) return;
-        EnsureWindowsSettingsCatalog();
+        var everything = prefix.Scope == SearchScope.Everything;
+        if (everything) EnsureWindowsSettingsCatalog();
         var usage = Document.Preferences.PersonalizeAppSearch && Document.Preferences.ShowMostUsed
             ? Activity.Usage(_apps, Document.Preferences.UseWindowsAppHistory ? _windowsUsage : null) : null;
-        var calculator = SearchCalculator.TryEvaluate(query, L.Culture, out _calculatorResult)
+        var calculator = everything && SearchCalculator.TryEvaluate(query, L.Culture, out _calculatorResult)
             ? SearchAction("restart:search:calculator", query + " = " + _calculatorResult, "\uE8EF", CopyCalculatorResult) : null;
         if (calculator != null) calculator.ToolTip = L.T(K.SearchCalculatorHelp);
-        var apps = AppSearch.Find(_apps, query, usage: usage, names: WindowsAppIndex.ForLanguage(L.Language).Names);
-        var settings = Document.Preferences.SearchSettings ? SettingsSearch.Find(query).Concat(WindowsSettingsCatalog.Find(_windowsSettings, query))
+        var commands = prefix.Scope == SearchScope.Commands ? SessionCommandResults(prefix.Text) : [];
+        IReadOnlyList<AppEntry> apps = everything ? AppSearch.Find(_apps, query, usage: usage, names: WindowsAppIndex.ForLanguage(L.Language).Names) : [];
+        var settings = everything && Document.Preferences.SearchSettings ? SettingsSearch.Find(query).Concat(WindowsSettingsCatalog.Find(_windowsSettings, query))
             .DistinctBy(a => a.LaunchTarget, StringComparer.OrdinalIgnoreCase).ToArray() : [];
         var results = apps.Concat(settings).Concat(_fileSearchResults).DistinctBy(a => a.Id, StringComparer.OrdinalIgnoreCase).ToArray();
-        var loading = !_ready && _apps.Count == 0;
-        var settingsPending = Document.Preferences.SearchSettings && _windowsSettingsLoading && !_windowsSettingsLoaded;
+        var loading = everything && !_ready && _apps.Count == 0;
+        var settingsPending = everything && Document.Preferences.SearchSettings && _windowsSettingsLoading && !_windowsSettingsLoaded;
         SearchResultHeading.Text = loading || results.Length == 0 && settingsPending ? L.T(K.StatusLoading) : results.Length == 0 ? L.T(_fileSearchPending ? K.SearchIndexSearching : K.SearchNoMatches) : L.T(K.SearchBestMatch);
         if (calculator != null) SearchResults.Items.Add(calculator);
+        foreach (var command in commands) SearchResults.Items.Add(command);
         var shownCategories = new HashSet<K>();
         foreach (var app in results)
         {
@@ -113,11 +117,12 @@ public partial class MainWindow
         }
         if (WebSearchButton.Visibility == Visibility.Visible) SearchResults.Items.Add(WebSearchButton);
         if (WindowsSearchButton.Visibility == Visibility.Visible) SearchResults.Items.Add(WindowsSearchButton);
-        if (calculator != null) SearchResultHeading.Text = L.T(K.SearchBestMatch);
+        var answered = calculator != null || commands.Count > 0 || prefix.Scope == SearchScope.Web && WebSearchButton.Visibility == Visibility.Visible;
+        if (answered) SearchResultHeading.Text = L.T(K.SearchBestMatch);
         SearchResultHint.Text = !_fileIndexAvailable ? L.T(K.SearchIndexUnavailable) : L.T(K.SearchHint);
-        SearchResultHint.Visibility = !loading && !settingsPending && !_fileSearchPending && (results.Length == 0 && calculator == null || !_fileIndexAvailable) ? Visibility.Visible : Visibility.Collapsed;
+        SearchResultHint.Visibility = !loading && !settingsPending && !_fileSearchPending && (results.Length == 0 && !answered || !_fileIndexAvailable && prefix.Scope is SearchScope.Everything or SearchScope.Files) ? Visibility.Visible : Visibility.Collapsed;
         SearchResults.SelectedItem = selectedId == null ? null : SearchResults.Items.OfType<Button>().FirstOrDefault(b => SearchResultKey(b) == selectedId);
-        SearchResults.SelectedItem ??= calculator ?? SearchResults.Items.OfType<Button>().FirstOrDefault(b => b.Tag is AppEntry)
+        SearchResults.SelectedItem ??= calculator ?? commands.FirstOrDefault() ?? SearchResults.Items.OfType<Button>().FirstOrDefault(b => b.Tag is AppEntry)
             ?? (loading || settingsPending || _fileSearchPending ? null : SearchResults.Items.OfType<Button>().FirstOrDefault());
         if (restoreFocus && ResultsPanel.IsVisible) FocusSearchResult();
     }
@@ -162,7 +167,7 @@ public partial class MainWindow
     private async void OpenWindowsSearch(object sender, RoutedEventArgs e)
     {
         if (!Document.Preferences.ShowWindowsSearchHandoff || !CanHandoffToWindows || _preview && _windowsSearchFixture == null) return;
-        var query = WindowsSearchHandoff.NormalizeQuery(SearchBox.Text);
+        var query = WindowsSearchHandoff.NormalizeQuery(SearchPrefix.Parse(SearchBox.Text).Text);
         if (query == null) return;
         if (_windowsSearchFixture != null) { _windowsSearchFixture(query); return; }
         Dismiss(immediately: true);
@@ -183,7 +188,7 @@ public partial class MainWindow
 
     private void OpenWebSearch(object sender, RoutedEventArgs e)
     {
-        if (!Document.Preferences.ShowWebSearch || WebSearchQuery.Build(SearchBox.Text) is not { } uri) return;
+        if (!Document.Preferences.ShowWebSearch || WebSearchQuery.Build(SearchPrefix.Parse(SearchBox.Text).Text) is not { } uri) return;
         if (_webSearchFixture != null) { _webSearchFixture(uri); return; }
         if (_preview) return;
         try { ShellLauncher.Launch(uri.AbsoluteUri); Dismiss(immediately: true); }
