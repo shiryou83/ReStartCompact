@@ -215,7 +215,12 @@ public partial class MainWindow
                 var manifest = _scriptPackages.Read(tile.ScriptId).Manifest;
                 if (manifest.Renderer == "native") nativeCount++;
                 if (manifest.Capabilities.Contains("system.metrics") && (!_preview || _verifyHostMetrics))
+                {
+                    // Register the tile before the first render pass: that pass disables the sampler when no metric tile is
+                    // known yet, which restarts its two-sample warm-up and held the whole preparation back by about 0.7 s.
                     _systemMetrics ??= new();
+                    _liveSessions.MetricTiles.Add(tile.Id);
+                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException) { }
         }

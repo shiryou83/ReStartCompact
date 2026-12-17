@@ -38,6 +38,26 @@ public sealed class LayoutStoreTests : IDisposable
     }
 
     [Fact]
+    public void SavingIdenticalContentDoesNotRewriteTheFileOrItsBackup()
+    {
+        var store = new LayoutStore(FilePath);
+        var document = new LayoutDocument { Groups = [new() { Name = "Stable" }] };
+        store.Save(document);
+        var written = File.GetLastWriteTimeUtc(FilePath);
+        File.SetLastWriteTimeUtc(FilePath, written.AddHours(-1));
+        var marker = File.GetLastWriteTimeUtc(FilePath);
+        store.Save(document);
+        store.Save(store.Load()!);
+        Assert.Equal(marker, File.GetLastWriteTimeUtc(FilePath));
+        Assert.False(File.Exists(FilePath + ".bak"));
+        document.Groups[0].Name = "Changed";
+        store.Save(document);
+        Assert.NotEqual(marker, File.GetLastWriteTimeUtc(FilePath));
+        Assert.Equal("Changed", store.Load()!.Groups[0].Name);
+        Assert.True(File.Exists(FilePath + ".bak"));
+    }
+
+    [Fact]
     public void AtomicSaveKeepsThePreviousVersion()
     {
         var store = new LayoutStore(FilePath);

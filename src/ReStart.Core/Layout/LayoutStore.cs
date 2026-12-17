@@ -100,6 +100,16 @@ public sealed class LayoutStore(string filePath, string? applicationVersion = nu
         return doc;
     }
 
+    private bool IsUnchanged(string text)
+    {
+        try
+        {
+            var info = new FileInfo(FilePath);
+            return info.Exists && info.Length == System.Text.Encoding.UTF8.GetByteCount(text) && File.ReadAllText(FilePath) == text;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
     /// <summary>Normalizes and writes a temporary file, then replaces the destination while retaining its previous version as a backup.</summary>
     /// <param name="document">Document to normalize and persist atomically, retaining a last-good backup; read-only newer schemas are rejected.</param>
     /// <exception cref="InvalidOperationException">A newer layout/application version made this store read-only, or previously persisted data was externally deleted during this session.</exception>
@@ -134,8 +144,12 @@ public sealed class LayoutStore(string filePath, string? applicationVersion = nu
                 document.Version, DateTimeOffset.UtcNow, Path.GetFileName(UpgradeBackupPath));
         }
         if (applicationVersion != null) document.SavedWithAppVersion = applicationVersion;
+        var text = JsonSerializer.Serialize(document, JsonOptions);
+        // Saving is requested at every start and after many gestures that change nothing. Reading is free, a write
+        // (plus the .bak replacement) is not, so leave an identical file untouched.
+        if (IsUnchanged(text)) { _wasPersisted = true; _migrationSource = null; _upgradeSource = null; return; }
         var temp = FilePath + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(document, JsonOptions));
+        File.WriteAllText(temp, text);
         if (File.Exists(FilePath)) File.Replace(temp, FilePath, FilePath + ".bak", true);
         else File.Move(temp, FilePath);
         _wasPersisted = true;
