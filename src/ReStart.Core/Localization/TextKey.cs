@@ -870,6 +870,8 @@ public enum TextKey
     SearchInWindows,
     /// <summary>Search the web for “{0}”</summary>
     SearchWebFor,
+    /// <summary>Copies the result to the clipboard.</summary>
+    SearchCalculatorHelp,
     /// <summary>Show web search in the default browser</summary>
     SettingsWebSearch,
     /// <summary>Opens Bing in your default browser only when you choose the action. Typing does not send search text to the Web.</summary>

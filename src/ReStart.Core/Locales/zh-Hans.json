@@ -587,6 +587,7 @@
   "SettingsLegacyUwpTiles": "显示 Windows 应用动态磁贴（兼容功能）",
   "LegacyUwpTilesHelp": "仅读取已固定的打包应用的有效磁贴和徽章数据。使用未公开的 Windows 存储格式；数据不可用时显示默认磁贴图片或图标。不读取弹出通知，也不下载远程图像。",
   "SearchWebFor": "在网上搜索“{0}”",
+  "SearchCalculatorHelp": "将结果复制到剪贴板。",
   "SettingsWebSearch": "显示通过默认浏览器进行网页搜索的选项",
   "WebSearchHelp": "仅在选择此操作时使用默认浏览器打开 Bing。仅输入文字不会将搜索词发送到网络。",
   "SettingsPersonalizeAppSearch": "使用已启用的应用历史记录排列同等匹配的结果",

@@ -587,6 +587,7 @@
   "SettingsLegacyUwpTiles": "Live-Kacheln von Windows-Apps anzeigen (Kompatibilität)",
   "LegacyUwpTilesHelp": "Liest aktive Kachel- und Abzeichendaten nur für angeheftete Paket-Apps. Verwendet einen undokumentierten Windows-Speicher; nicht verfügbare Daten werden durch Standard-Kachelbilder oder Symbole ersetzt. Toasts werden nicht gelesen, entfernte Bilder nicht heruntergeladen.",
   "SearchWebFor": "Im Web nach „{0}“ suchen",
+  "SearchCalculatorHelp": "Kopiert das Ergebnis in die Zwischenablage.",
   "SettingsWebSearch": "Websuche im Standardbrowser anbieten",
   "WebSearchHelp": "Öffnet Bing nur bei Auswahl dieser Aktion im Standardbrowser. Beim Tippen wird kein Suchtext an das Web gesendet.",
   "SettingsPersonalizeAppSearch": "Gleichwertige App-Treffer anhand des aktivierten Verlaufs sortieren",

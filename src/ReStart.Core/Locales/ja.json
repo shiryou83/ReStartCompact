@@ -587,6 +587,7 @@
   "SettingsLegacyUwpTiles": "Windowsアプリのライブタイルを表示（互換機能）",
   "LegacyUwpTilesHelp": "ピン留めしたパッケージアプリの有効なタイルとバッジだけを読み取ります。Windowsの非公開データ形式を使用し、利用できない場合は既定のタイル画像またはアイコンを表示します。トースト通知は取得せず、外部画像もダウンロードしません。",
   "SearchWebFor": "「{0}」をWebで検索",
+  "SearchCalculatorHelp": "結果をクリップボードにコピーします。",
   "SettingsWebSearch": "既定のブラウザーでWeb検索する項目を表示",
   "WebSearchHelp": "この操作を選んだときだけ、既定のブラウザーでBingを開きます。入力するだけでは検索語を外部へ送信しません。",
   "SettingsPersonalizeAppSearch": "有効なアプリ履歴で同程度の検索候補を並べる",

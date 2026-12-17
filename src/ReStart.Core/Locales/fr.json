@@ -587,6 +587,7 @@
   "SettingsLegacyUwpTiles": "Afficher les vignettes dynamiques des applications Windows (compatibilité)",
   "LegacyUwpTilesHelp": "Lit uniquement les données actives de vignettes et badges des applications empaquetées épinglées. Utilise un stockage Windows non documenté ; les images par défaut ou les icônes sont affichées si les données sont indisponibles. Ne lit pas les notifications toast et ne télécharge pas d’images distantes.",
   "SearchWebFor": "Rechercher « {0} » sur le Web",
+  "SearchCalculatorHelp": "Copie le résultat dans le presse-papiers.",
   "SettingsWebSearch": "Proposer la recherche Web dans le navigateur par défaut",
   "WebSearchHelp": "Ouvre Bing dans le navigateur par défaut uniquement si vous choisissez cette action. La saisie seule n’envoie aucun texte au Web.",
   "SettingsPersonalizeAppSearch": "Classer les résultats d’applications équivalents avec l’historique activé",

@@ -96,6 +96,17 @@ public partial class MainWindow
             Check(Selected() == "gamma" && Row().IsKeyboardFocused, "Down with one result lost the only selection.");
             Key(System.Windows.Input.Key.Up);
             Check(fixture.SearchBox.IsKeyboardFocused && Selected() == "gamma", "Up from the only result did not return to query editing.");
+            var copied = new List<string>();
+            fixture._calculatorCopyFixture = text => { copied.Add(text); return true; };
+            fixture.SetSmokeSearch("6*7"); fixture.UpdateLayout();
+            var calculator = fixture.SearchResults.Items.OfType<Button>().FirstOrDefault(b => b.Tag as string == "restart:search:calculator");
+            Check(calculator != null && fixture.SearchResults.SelectedItem == calculator && AutomationProperties.GetName(calculator) == "6*7 = 42" && fixture.SearchBox.IsKeyboardFocused,
+                "A calculation was not offered as the selected first result.");
+            Key(System.Windows.Input.Key.Enter);
+            Check(copied.SequenceEqual(new[] { "42" }) && launched.Count == 3, "Enter on a calculation did not copy exactly its result.");
+            fixture.SetSmokeSearch("7-zip"); fixture.UpdateLayout();
+            Check(!fixture.SearchResults.Items.OfType<Button>().Any(b => b.Tag as string == "restart:search:calculator"), "A name containing a dash was answered as arithmetic.");
+            fixture.SetSmokeSearch("Gamma"); fixture.UpdateLayout();
             foreach (var tag in L.SupportedLanguages)
                 foreach (var theme in new[] { ReStart.Core.ThemeMode.Dark, ReStart.Core.ThemeMode.Light })
                 {

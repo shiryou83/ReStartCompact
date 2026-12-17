@@ -32,6 +32,8 @@ public partial class MainWindow
     private bool _returningFromWindowsSearch;
     private bool _windowsSearchQueryUnavailable;
     private Func<Uri, bool>? _webSearchFixture;
+    private Func<string, bool>? _calculatorCopyFixture;
+    private string _calculatorResult = "";
     private bool CanHandoffToWindows => _preview || WindowsSearchLauncher.IsAvailable();
     private Func<string, CancellationToken, Task<(IReadOnlyList<AppEntry> Files, bool Available)>>? _fileSearchFixture;
 
@@ -78,6 +80,9 @@ public partial class MainWindow
         EnsureWindowsSettingsCatalog();
         var usage = Document.Preferences.PersonalizeAppSearch && Document.Preferences.ShowMostUsed
             ? Activity.Usage(_apps, Document.Preferences.UseWindowsAppHistory ? _windowsUsage : null) : null;
+        var calculator = SearchCalculator.TryEvaluate(query, L.Culture, out _calculatorResult)
+            ? SearchAction("restart:search:calculator", query + " = " + _calculatorResult, "\uE8EF", CopyCalculatorResult) : null;
+        if (calculator != null) calculator.ToolTip = L.T(K.SearchCalculatorHelp);
         var apps = AppSearch.Find(_apps, query, usage: usage, names: WindowsAppIndex.ForLanguage(L.Language).Names);
         var settings = Document.Preferences.SearchSettings ? SettingsSearch.Find(query).Concat(WindowsSettingsCatalog.Find(_windowsSettings, query))
             .DistinctBy(a => a.LaunchTarget, StringComparer.OrdinalIgnoreCase).ToArray() : [];
@@ -85,6 +90,7 @@ public partial class MainWindow
         var loading = !_ready && _apps.Count == 0;
         var settingsPending = Document.Preferences.SearchSettings && _windowsSettingsLoading && !_windowsSettingsLoaded;
         SearchResultHeading.Text = loading || results.Length == 0 && settingsPending ? L.T(K.StatusLoading) : results.Length == 0 ? L.T(_fileSearchPending ? K.SearchIndexSearching : K.SearchNoMatches) : L.T(K.SearchBestMatch);
+        if (calculator != null) SearchResults.Items.Add(calculator);
         var shownCategories = new HashSet<K>();
         foreach (var app in results)
         {
@@ -107,10 +113,11 @@ public partial class MainWindow
         }
         if (WebSearchButton.Visibility == Visibility.Visible) SearchResults.Items.Add(WebSearchButton);
         if (WindowsSearchButton.Visibility == Visibility.Visible) SearchResults.Items.Add(WindowsSearchButton);
+        if (calculator != null) SearchResultHeading.Text = L.T(K.SearchBestMatch);
         SearchResultHint.Text = !_fileIndexAvailable ? L.T(K.SearchIndexUnavailable) : L.T(K.SearchHint);
-        SearchResultHint.Visibility = !loading && !settingsPending && !_fileSearchPending && (results.Length == 0 || !_fileIndexAvailable) ? Visibility.Visible : Visibility.Collapsed;
+        SearchResultHint.Visibility = !loading && !settingsPending && !_fileSearchPending && (results.Length == 0 && calculator == null || !_fileIndexAvailable) ? Visibility.Visible : Visibility.Collapsed;
         SearchResults.SelectedItem = selectedId == null ? null : SearchResults.Items.OfType<Button>().FirstOrDefault(b => SearchResultKey(b) == selectedId);
-        SearchResults.SelectedItem ??= SearchResults.Items.OfType<Button>().FirstOrDefault(b => b.Tag is AppEntry)
+        SearchResults.SelectedItem ??= calculator ?? SearchResults.Items.OfType<Button>().FirstOrDefault(b => b.Tag is AppEntry)
             ?? (loading || settingsPending || _fileSearchPending ? null : SearchResults.Items.OfType<Button>().FirstOrDefault());
         if (restoreFocus && ResultsPanel.IsVisible) FocusSearchResult();
     }
@@ -141,6 +148,15 @@ public partial class MainWindow
         panel.Children.Add(new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
         button.Content = panel; button.Click += invoke; button.PreviewMouseDown += SelectSearchAction;
         return button;
+    }
+
+    private void CopyCalculatorResult(object sender, RoutedEventArgs e)
+    {
+        if (_calculatorResult.Length == 0) return;
+        if (_calculatorCopyFixture != null) { _calculatorCopyFixture(_calculatorResult); return; }
+        if (_preview) return;
+        try { System.Windows.Clipboard.SetText(_calculatorResult); Dismiss(immediately: true); }
+        catch (System.Runtime.InteropServices.ExternalException) { SetStatus(L.T(K.DiagnosticsClipboardBusy)); }
     }
 
     private async void OpenWindowsSearch(object sender, RoutedEventArgs e)

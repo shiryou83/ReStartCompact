@@ -587,6 +587,7 @@
   "SettingsLegacyUwpTiles": "Show Windows app live tiles (compatibility)",
   "LegacyUwpTilesHelp": "Reads active tile and badge data only for pinned packaged apps. Uses an undocumented Windows store; unavailable data falls back to default tile images or icons. Toasts are not read and remote images are not downloaded.",
   "SearchWebFor": "Search the web for “{0}”",
+  "SearchCalculatorHelp": "Copies the result to the clipboard.",
   "SettingsWebSearch": "Show web search in the default browser",
   "WebSearchHelp": "Opens Bing in your default browser only when you choose this action. Typing does not send search text to the Web.",
   "SettingsPersonalizeAppSearch": "Rank equal app matches using enabled app history",

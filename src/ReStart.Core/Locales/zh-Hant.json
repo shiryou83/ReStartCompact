@@ -587,6 +587,7 @@
   "SettingsLegacyUwpTiles": "顯示 Windows 應用程式動態磚（相容功能）",
   "LegacyUwpTilesHelp": "僅讀取已釘選封裝應用程式的有效動態磚與徽章資料。使用未公開的 Windows 儲存格式；資料無法使用時顯示預設磚圖片或圖示。不讀取快顯通知，也不下載遠端影像。",
   "SearchWebFor": "在網路上搜尋「{0}」",
+  "SearchCalculatorHelp": "將結果複製到剪貼簿。",
   "SettingsWebSearch": "顯示透過預設瀏覽器進行網頁搜尋的選項",
   "WebSearchHelp": "僅在選擇此操作時使用預設瀏覽器開啟 Bing。僅輸入文字不會將搜尋字詞傳送到網路。",
   "SettingsPersonalizeAppSearch": "使用已啟用的應用程式歷程記錄排列同等符合的結果",

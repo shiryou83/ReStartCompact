@@ -587,6 +587,7 @@
   "SettingsLegacyUwpTiles": "Windows 앱 라이브 타일 표시(호환 기능)",
   "LegacyUwpTilesHelp": "고정된 패키지 앱의 활성 타일과 배지 데이터만 읽습니다. 문서화되지 않은 Windows 저장소를 사용하며 데이터가 없으면 기본 타일 이미지 또는 아이콘을 표시합니다. 토스트 알림은 읽지 않으며 원격 이미지를 다운로드하지 않습니다.",
   "SearchWebFor": "웹에서 “{0}” 검색",
+  "SearchCalculatorHelp": "결과를 클립보드에 복사합니다.",
   "SettingsWebSearch": "기본 브라우저에서 웹 검색 항목 표시",
   "WebSearchHelp": "이 작업을 선택할 때만 기본 브라우저에서 Bing을 엽니다. 입력만으로 검색어를 웹에 전송하지 않습니다.",
   "SettingsPersonalizeAppSearch": "활성화된 앱 기록으로 동등한 검색 결과 정렬",

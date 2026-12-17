@@ -587,6 +587,7 @@
   "SettingsLegacyUwpTiles": "Mostrar mosaicos dinámicos de aplicaciones de Windows (compatibilidad)",
   "LegacyUwpTilesHelp": "Lee datos activos de mosaicos e insignias solo para aplicaciones empaquetadas ancladas. Usa un almacén de Windows no documentado; si no está disponible, muestra las imágenes predeterminadas o los iconos. No lee notificaciones emergentes ni descarga imágenes remotas.",
   "SearchWebFor": "Buscar «{0}» en la Web",
+  "SearchCalculatorHelp": "Copia el resultado al portapapeles.",
   "SettingsWebSearch": "Ofrecer búsqueda web en el navegador predeterminado",
   "WebSearchHelp": "Abre Bing en el navegador predeterminado solo al elegir esta acción. Escribir no envía el texto de búsqueda a la Web.",
   "SettingsPersonalizeAppSearch": "Ordenar coincidencias de aplicaciones equivalentes con el historial activado",
