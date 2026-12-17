@@ -179,18 +179,26 @@ public partial class MainWindow
     {
         if (_exit || !Document.Preferences.SearchSettings || _preview && _windowsSettingsFixture == null || _windowsSettingsLoading || _windowsSettingsLoaded) return;
         _windowsSettingsLoading = true;
+        var rendered = false;
         try
         {
             var entries = await (_windowsSettingsFixture?.Invoke() ?? WindowsSettingsCatalog.ReadAsync());
             if (_exit) return;
             _windowsSettings = entries; _windowsSettingsLoaded = true;
-            RefreshSearchResults();
-            await _catalog.LoadIconsAsync(entries.Select(e => e.App).Where(a => a.Id.StartsWith("restart:setting:control-panel:", StringComparison.Ordinal)).ToArray());
-            if (!_exit) RefreshSearchResults();
+            RefreshSearchResults(); rendered = true;
+            var panelApps = entries.Select(e => e.App).Where(a => a.Id.StartsWith("restart:setting:control-panel:", StringComparison.Ordinal)).ToArray();
+            var iconsPending = panelApps.Any(a => !_catalog.Icons.ContainsKey(a.Id));
+            await _catalog.LoadIconsAsync(panelApps);
+            if (iconsPending && !_exit) RefreshSearchResults();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.Runtime.InteropServices.COMException)
         { _windowsSettingsLoaded = true; }
-        finally { _windowsSettingsLoading = false; if (!_exit && ResultsPanel.IsVisible) RefreshSearchResults(); }
+        finally
+        {
+            _windowsSettingsLoading = false;
+            // A completed load already rendered its results; only a failure still has to leave the loading state.
+            if (!rendered && !_exit && ResultsPanel.IsVisible) RefreshSearchResults();
+        }
     }
 
     private void ScheduleIndexedSearch(string query)
@@ -219,8 +227,9 @@ public partial class MainWindow
             if (_exit || SearchBox.Text.Trim() != query) return;
             _fileSearchResults = result.Files; _fileIndexAvailable = result.Available; _fileSearchPending = false;
             RefreshSearchResults();
+            var iconsPending = result.Files.Any(f => !_catalog.Icons.ContainsKey(f.Id));
             await _catalog.LoadIconsAsync(result.Files);
-            if (!token.IsCancellationRequested && !_exit && SearchBox.Text.Trim() == query) RefreshSearchResults();
+            if (iconsPending && !token.IsCancellationRequested && !_exit && SearchBox.Text.Trim() == query) RefreshSearchResults();
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is IOException or System.Runtime.InteropServices.COMException or InvalidOperationException)

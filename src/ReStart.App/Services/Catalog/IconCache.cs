@@ -28,7 +28,7 @@ internal sealed class IconCache(string directory)
         try
         {
             var file = new FileInfo(path);
-            if (file.Exists && file.Length <= 65536 && DateTime.UtcNow - file.LastWriteTimeUtc < TimeSpan.FromDays(1))
+            if (file.Exists && file.Length <= 65536 && DateTime.UtcNow - file.LastWriteTimeUtc < TimeSpan.FromDays(7))
             {
                 using var stream = File.OpenRead(path);
                 var decoder = new PngBitmapDecoder(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);

@@ -25,16 +25,24 @@ public partial class MainWindow
             var apps = await _loadCatalog();
             await WaitForCatalogViewsAsync();
             if (_exit) return;
-            _apps = apps;
-            _artworkRequested = "";
-            RenderApps(); RefreshSearchResults();
+            // Opening Start re-enumerates the shell. Rebuilding several hundred rows for an identical catalog
+            // only stalls the interface right as the menu appears.
+            var unchanged = AppCatalogComparison.Same(_apps, apps);
+            var iconsPending = apps.Any(a => !_catalog.Icons.ContainsKey(a.Id));
+            if (!unchanged)
+            {
+                _apps = apps;
+                _artworkRequested = "";
+                RenderApps(); RefreshSearchResults();
+            }
             await _catalog.LoadIconsAsync(apps);
             await WaitForCatalogViewsAsync();
             if (_exit) return;
             var retained = apps.Select(a => a.Id).Concat(Document.Groups.SelectMany(g => g.Tiles)
                 .SelectMany(t => new[] { t }.Concat(t.Children)).Select(t => t.AppId)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            foreach (var id in _catalog.Icons.Keys.Where(id => !retained.Contains(id))) _catalog.Icons.TryRemove(id, out _);
-            RenderApps(); RefreshSearchResults();
+            var stale = _catalog.Icons.Keys.Where(id => !retained.Contains(id)).ToArray();
+            foreach (var id in stale) _catalog.Icons.TryRemove(id, out _);
+            if (!unchanged || iconsPending || stale.Length > 0) { RenderApps(); RefreshSearchResults(); }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
         { if (!_exit && IsVisible) SetStatus(L.T(K.ErrorCatalogLoad)); }

@@ -185,7 +185,7 @@ public partial class MainWindow
         var path = Directory.GetFiles(cacheDirectory, "*.png").Single();
         File.WriteAllText(path, "Damaged cache"); cache.Load(source, Read);
         Require(reads == 2, "A damaged cache did not recover through the Shell reader.");
-        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-2)); cache.Load(source, Read);
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-8)); cache.Load(source, Read);
         Require(reads == 3, "An expired icon cache entry did not refresh.");
         File.AppendAllText(source, " changed"); cache.Load(source, Read);
         Require(reads == 4 && Directory.GetFiles(cacheDirectory, "*.png").All(p => Path.GetFileNameWithoutExtension(p).Length == 64),

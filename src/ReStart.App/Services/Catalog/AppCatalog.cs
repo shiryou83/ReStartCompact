@@ -87,7 +87,7 @@ public sealed class AppCatalog
             return completion.Task;
         }).ToArray();
         await Task.WhenAll(workers);
-        _cache?.Trim();
+        if (count > 0) _cache?.Trim();
     }
 
     private List<AppEntry> Enumerate()
