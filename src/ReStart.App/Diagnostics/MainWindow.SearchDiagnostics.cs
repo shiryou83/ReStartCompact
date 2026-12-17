@@ -68,8 +68,8 @@ public partial class MainWindow
             Check(Selected() == "beta" && Row().IsKeyboardFocused, "Down from the input did not clamp a preserved last selection.");
             fixture.FocusSearchInput();
             fixture.SearchBox.CaretIndex = fixture.SearchBox.Text.Length;
-            fixture.ComposeFixtureText("x");
-            Check(fixture.SearchBox.Text == "Editorx" && fixture.SearchResults.SelectedItem == null, "Continued typing retained an obsolete selection.");
+            fixture.ComposeFixtureText("xyz");
+            Check(fixture.SearchBox.Text == "Editorxyz" && fixture.SearchResults.SelectedItem == null, "Continued typing retained an obsolete selection.");
             Key(System.Windows.Input.Key.Enter);
             Check(launched.Count == 3, "An empty result list launched a stale result.");
             Key(System.Windows.Input.Key.Down);
@@ -81,8 +81,8 @@ public partial class MainWindow
                 "Backspace from a result did not resume query editing and select the new best result.");
             fixture.SetSmokeSearch("Editor"); Key(System.Windows.Input.Key.Down); Key(System.Windows.Input.Key.Up); Key(System.Windows.Input.Key.Up);
             Check(fixture.SearchBox.IsKeyboardFocused && Selected() == "alpha", "Up from the first result did not return to the input.");
-            Key(System.Windows.Input.Key.Down); fixture.ComposeFixtureText("x");
-            Check(fixture.SearchBox.Text == "Editorx" && fixture.SearchBox.IsKeyboardFocused && fixture.SearchResults.SelectedItem == null,
+            Key(System.Windows.Input.Key.Down); fixture.ComposeFixtureText("xyz");
+            Check(fixture.SearchBox.Text == "Editorxyz" && fixture.SearchBox.IsKeyboardFocused && fixture.SearchResults.SelectedItem == null,
                 "Typing from a result row did not continue the query.");
             fixture.SetSmokeSearch("Editor"); fixture.UpdateLayout();
             var last = fixture.SearchResults.Items.OfType<Button>().Last();
