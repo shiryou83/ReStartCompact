@@ -27,7 +27,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - name: Verify tag and main ancestry
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
@@ -55,7 +55,7 @@ jobs:
           ref: ${{ inputs.tag || github.ref }}
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - run: ./scripts/package.ps1 -Runtime ${{ matrix.runtime }}
       - name: Verify the extracted portable package before publication
         if: matrix.runtime == 'win-x64'
