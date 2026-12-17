@@ -151,7 +151,18 @@ public partial class MainWindow : Window
             // Preferences and the bare-Windows-key hook must not wait for shell
             // enumeration. Input is accepted while the catalog is still loading.
             PreferencesChanged?.Invoke();
-            _apps = await _loadCatalog();
+            Task<List<AppEntry>>? liveCatalog = null;
+            if (ReadCatalogSnapshot() is { } snapshot)
+            {
+                // Show the previous catalog at once; the real enumeration runs in parallel and replaces it when it differs.
+                _catalogSnapshot = snapshot; _apps = snapshot.Apps.ToList(); _catalog.SeedFolders(snapshot.Folders);
+                liveCatalog = _loadCatalog();
+            }
+            else
+            {
+                _apps = await _loadCatalog();
+                SaveCatalogSnapshotIfChanged(_apps);
+            }
             MarkStartup("catalog");
             _catalogRefreshedAt = Environment.TickCount64;
             ReportStartup(K.StartupIcons, .4);
@@ -193,6 +204,7 @@ public partial class MainWindow : Window
                 }
             }
             IconsReady = true;
+            if (liveCatalog != null) _catalogRefresh ??= RefreshCatalogCoreAsync(liveCatalog);
             MarkStartup("icons");
             RenderGroups();
             if (_artworkReadTask != null) await _artworkReadTask;

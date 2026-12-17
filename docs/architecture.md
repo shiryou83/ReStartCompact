@@ -55,6 +55,7 @@ The native Jump List adapter launches the same executable with `--jump-list-work
 | Selection, popup/focus and drag lifetime | MainWindow interaction partials | Dispatcher-owned; callbacks revalidate visibility and current generation |
 | Search request lifetime | MainWindow search orchestration | Immediate apps/settings, debounced indexed files, cancellation and stale-query rejection; Windows COM remains in a service |
 | Catalog and icons | `AppCatalog` | Dedicated STA enumeration; completed snapshots and frozen images cross to UI |
+| Catalog snapshot | `CatalogSnapshotStore` / `MainWindow.Catalog` | One small local file with the last enumerated catalog, shown at once on the next start while Windows is enumerated again. Rewritten only when the catalog changed, discarded on a language or Windows build change or when unreadable; the live enumeration always replaces it |
 | Launch and Jump List effects | `AppShellCommands` / `AppJumpLists` / `NativeJumpBroker` | Canonical verbs and public history APIs; undocumented task/pin ABI is isolated in a bounded helper, and translated menu text is never evaluated |
 | Optional app activity | `AppActivity` / App persistence | Bounded local state; separate from exported layout and Windows document history |
 | Existing Windows app usage | `WindowsUsageHistory` | Opt-in, exact installed identities only; read-only UserAssist observations remain in memory and respect Windows tracking policy |

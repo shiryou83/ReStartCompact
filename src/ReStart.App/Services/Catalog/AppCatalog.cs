@@ -25,6 +25,17 @@ public sealed class AppCatalog
     private volatile ConcurrentDictionary<string, string> _folderIconPaths = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Gets the number of Start-menu folder paths found during the last enumeration.</summary>
     public int FolderCount => _folderIconPaths.Count;
+    /// <summary>Gets a copy of the display-folder to directory map found by the last enumeration or seeded from a snapshot.</summary>
+    internal IReadOnlyDictionary<string, string> FolderPaths => new Dictionary<string, string>(_folderIconPaths, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Provides folder directories from a stored snapshot until the first live enumeration replaces them.</summary>
+    /// <param name="folders">Display-folder paths mapped to their physical directories.</param>
+    internal void SeedFolders(IReadOnlyDictionary<string, string> folders)
+    {
+        if (!_folderIconPaths.IsEmpty) return;
+        _folderIconPaths = new(folders, StringComparer.OrdinalIgnoreCase);
+    }
+
     /// <summary>Gets the number of applications returned by the last completed enumeration.</summary>
     public int Count { get; private set; }
 
