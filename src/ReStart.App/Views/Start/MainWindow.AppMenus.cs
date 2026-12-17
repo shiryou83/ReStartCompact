@@ -21,9 +21,43 @@ public partial class MainWindow
     private bool _fileShareTopmost;
     private int _fileShareGeneration;
 
-    private ContextMenu CreateAppMenu(AppEntry app, bool search = false, K? history = null)
+    // Rows and search results are rebuilt constantly, but almost never right-clicked. Their menu object exists
+    // immediately (so bindings and focus code see it) while the items are created on the first opening request.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ContextMenu, Action> LazyMenus = [];
+    private static readonly bool LazyMenuHook = RegisterLazyMenuHook();
+
+    private static bool RegisterLazyMenuHook()
+    {
+        EventManager.RegisterClassHandler(typeof(FrameworkElement), FrameworkElement.ContextMenuOpeningEvent, new ContextMenuEventHandler((sender, _) =>
+        {
+            if (sender is FrameworkElement { ContextMenu: { } menu } && LazyMenus.TryGetValue(menu, out var build)) build();
+        }));
+        return true;
+    }
+
+    private ContextMenu CreateAppMenu(AppEntry app, bool search = false, K? history = null, bool lazy = false)
     {
         var menu = CreateContextMenu();
+        if (!lazy) { FillAppMenu(menu, app, search, history); return menu; }
+        void Build()
+        {
+            if (!LazyMenus.Remove(menu)) return;
+            FillAppMenu(menu, app, search, history);
+        }
+        LazyMenus.Add(menu, Build);
+        // Programmatic opening (automation, diagnostics) does not raise ContextMenuOpening. Handlers added while
+        // filling would miss this opening, so announce it again to them.
+        menu.Opened += (_, _) =>
+        {
+            if (!LazyMenus.TryGetValue(menu, out _)) return;
+            Build();
+            menu.RaiseEvent(new RoutedEventArgs(ContextMenu.OpenedEvent, menu));
+        };
+        return menu;
+    }
+
+    private void FillAppMenu(ContextMenu menu, AppEntry app, bool search, K? history)
+    {
         var open = Add(menu, L.T(K.MenuOpen), () => Launch(app));
         open.Tag = "open";
         open.IsEnabled = !_layoutEditing;
@@ -68,7 +102,6 @@ public partial class MainWindow
         }
         Refresh();
         menu.Opened += (_, _) => Refresh();
-        return menu;
     }
 
     private Tile PinMenuApplication(AppEntry app, TileGroup? destination = null)

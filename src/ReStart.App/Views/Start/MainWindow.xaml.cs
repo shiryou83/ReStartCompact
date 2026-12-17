@@ -873,7 +873,7 @@ public partial class MainWindow : Window
         panel.Children.Add(new TextBlock { Text = app.Name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
         button.Content = panel;
         button.Click += (_, _) => { if (!_dragging) Launch(app); };
-        button.ContextMenu = CreateAppMenu(app, search);
+        button.ContextMenu = CreateAppMenu(app, search, lazy: true);
         WireDrag(button, "ReStart.App", app.Id);
         return button;
     }
