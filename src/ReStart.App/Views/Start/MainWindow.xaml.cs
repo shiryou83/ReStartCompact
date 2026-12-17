@@ -81,7 +81,7 @@ public partial class MainWindow : Window
         _activationFixture = activation;
         _loadCatalog = catalogLoader ?? _catalog.LoadAsync;
         _scriptPackages = new(Path.GetDirectoryName(store.FilePath)!);
-        IsVisibleChanged += (_, _) => { if (!IsVisible) { PauseLegacyTiles(); PauseScripts(keepWorkers: true); } };
+        IsVisibleChanged += (_, _) => { if (!IsVisible) { PauseLegacyTiles(); PauseScripts(keepWorkers: true); ScheduleMemoryTrim(); } else CancelMemoryTrim(); };
         InitializeComponent();
         InstallGroupBoundaries();
         InstallPlacementMotion();

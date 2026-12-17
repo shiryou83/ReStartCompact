@@ -65,7 +65,7 @@ public partial class MainWindow
         // The task yields before its first await, so it cannot clear this field before it is assigned.
         var preparation = CompleteStartupPresentationAsync();
         _startupPresentation = preparation;
-        _ = preparation.ContinueWith(_ => Dispatcher.BeginInvoke(WarmSearchPath, DispatcherPriority.ApplicationIdle), TaskScheduler.Default);
+        _ = preparation.ContinueWith(_ => Dispatcher.BeginInvoke(() => { WarmSearchPath(); ScheduleMemoryTrim(); }, DispatcherPriority.ApplicationIdle), TaskScheduler.Default);
     }
 
     /// <summary>Compiles the ranking and result-row code once while idle; the first typed letter would otherwise take about twice as long.</summary>

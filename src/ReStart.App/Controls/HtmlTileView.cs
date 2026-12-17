@@ -78,6 +78,30 @@ internal sealed class HtmlTileView : Grid, IDisposable
         QueueRetainedCapture();
     }
 
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] private static extern nint OpenProcess(uint access, bool inherit, int processId);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool CloseHandle(nint handle);
+    [System.Runtime.InteropServices.DllImport("psapi.dll")] private static extern bool EmptyWorkingSet(nint process);
+
+    /// <summary>Asks Windows to reclaim the idle pages of every browser process this application started; they fault back in when a tile is shown.</summary>
+    internal static void TrimBrowserMemory()
+    {
+        foreach (var pending in Environments.Values.ToArray())
+        {
+            if (!pending.IsCompletedSuccessfully) continue;
+            try
+            {
+                foreach (var info in pending.Result.GetProcessInfos())
+                {
+                    // PROCESS_SET_QUOTA | PROCESS_QUERY_LIMITED_INFORMATION
+                    var handle = OpenProcess(0x0100 | 0x1000, false, info.ProcessId);
+                    if (handle == 0) continue;
+                    try { EmptyWorkingSet(handle); } finally { CloseHandle(handle); }
+                }
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException or ArgumentException) { }
+        }
+    }
+
     private async Task PauseWhenStillHiddenAsync()
     {
         var generation = ++_visibilityGeneration;
