@@ -177,7 +177,7 @@ public partial class App : Application
             _ = ShowRestoredUpdateAsync(_window);
         }
         if (pinPath != null) await _window.PinPathAsync(pinPath);
-        else if (e.Args.Contains("--background")) _ = _window.InitializeAsync();
+        else if (e.Args.Contains("--background")) _window.PrepareInBackground();
         else _window.Present();
         DispatcherUnhandledException += (_, args) =>
         {

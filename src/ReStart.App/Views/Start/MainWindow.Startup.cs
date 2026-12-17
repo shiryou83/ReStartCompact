@@ -9,7 +9,9 @@ namespace ReStart.App;
 
 public partial class MainWindow
 {
-    private bool _startupComplete, _startupPreparing, _startupWanted;
+    private bool _startupComplete, _startupPreparing, _startupWanted, _startupBackground;
+    // Preparation runs for a visible opening and also for the silent warm-up that follows a login start.
+    private bool StartupActive => !_exit && (_startupWanted || _startupBackground);
     private Task? _startupPresentation;
     private StartupWindow? _startupWindow;
     private System.Drawing.Point _startupPoint;
@@ -50,13 +52,43 @@ public partial class MainWindow
         _startupPresentation ??= CompleteStartupPresentationAsync();
     }
 
+    /// <summary>
+    /// Prepares the pinned board without a splash after a background (login) start, so the first opening
+    /// does not pay for WebView2, worker and first-frame work. An opening that arrives meanwhile joins this task.
+    /// </summary>
+    internal void PrepareInBackground()
+    {
+        _ = InitializeAsync();
+        if (_preview || _exit || _startupComplete || _startupPresentation != null) return;
+        _startupBackground = true;
+        _startupPoint = System.Windows.Forms.Cursor.Position;
+        // The task yields before its first await, so it cannot clear this field before it is assigned.
+        var preparation = CompleteStartupPresentationAsync();
+        _startupPresentation = preparation;
+        _ = preparation.ContinueWith(_ => Dispatcher.BeginInvoke(WarmSearchPath, DispatcherPriority.ApplicationIdle), TaskScheduler.Default);
+    }
+
+    /// <summary>Compiles the ranking and result-row code once while idle; the first typed letter would otherwise take about twice as long.</summary>
+    private void WarmSearchPath()
+    {
+        if (_exit || _apps.Count == 0) return;
+        try
+        {
+            _ = ReStart.Core.AppSearch.Find(_apps, "a", usage: null, names: Services.WindowsAppIndex.ForLanguage(L.Language).Names);
+            foreach (var app in _apps.Take(2)) _ = AppButton(app, search: true);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException or IOException) { }
+    }
+
     private void CancelStartupPresentation()
     {
         _startupWanted = false;
         _startupSettings = false;
         _startupSettingsSection = null;
         var window = _startupWindow; _startupWindow = null; window?.Close();
-        PauseScripts(); PresentationVisibilityChanged?.Invoke();
+        // A silent warm-up keeps running and pauses the tiles itself when it finishes.
+        if (!_startupBackground) PauseScripts();
+        PresentationVisibilityChanged?.Invoke();
     }
 
     private async Task CompleteStartupPresentationAsync()
@@ -67,12 +99,12 @@ public partial class MainWindow
         try
         {
             await InitializeAsync();
-            if (_exit || !_startupWanted) return;
+            if (!StartupActive) return;
             ReportStartup(K.StartupTiles, .8);
             _startupPreparing = true;
             SizeStartupContent();
             await _startupWorkerWarmup;
-            if (!_startupWanted || _exit) return;
+            if (!StartupActive) return;
             var watch = Stopwatch.StartNew();
             var retryDeadline = Environment.TickCount64 + 9000;
             // Every tile gets either an initial frame or a visible error. External
@@ -81,7 +113,7 @@ public partial class MainWindow
             do
             {
                 await UpdateScriptTilesAsync().WaitAsync(TimeSpan.FromSeconds(12));
-                if (!_startupWanted || _exit) return;
+                if (!StartupActive) return;
                 // Initial retries share the normal backoff budget. Do not wait
                 // for offscreen tiles or a retry beyond this preparation window.
                 var missing = _scriptViews.Where(v => v.Tile.Live && TileInViewport(v.Button) && !_scriptFrames.ContainsKey(v.Tile.Id)
@@ -100,7 +132,7 @@ public partial class MainWindow
             // their settled snapshot once before exposing the prepared board.
             foreach (var session in _scriptSessions.Values) session.NextUpdate = DateTimeOffset.MinValue;
             await UpdateScriptTilesAsync().WaitAsync(TimeSpan.FromSeconds(12));
-            if (!_startupWanted || _exit) return;
+            if (!StartupActive) return;
             _startupComplete = true;
             MarkStartup("prepared");
             ReportStartup(K.StartupReady, 1);
@@ -114,7 +146,7 @@ public partial class MainWindow
         }
         finally
         {
-            _startupPreparing = false; _startupPresentation = null;
+            _startupPreparing = false; _startupPresentation = null; _startupBackground = false;
             if (!_startupWanted || _exit) PauseScripts();
         }
         if (!_startupWanted || _exit) return;
@@ -174,7 +206,7 @@ public partial class MainWindow
 
     private void StartStartupTileWarmup()
     {
-        if (!_startupWanted || ScriptTileCount == 0) return;
+        if (!StartupActive || ScriptTileCount == 0) return;
         var nativeCount = 0;
         foreach (var tile in Document.Groups.SelectMany(g => g.Tiles).SelectMany(t => new[] { t }.Concat(t.Children)).Where(t => t.Widget == "script" && t.Live))
         {
