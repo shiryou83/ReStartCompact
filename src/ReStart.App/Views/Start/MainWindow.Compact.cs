@@ -18,6 +18,7 @@ public partial class MainWindow
     private Drawing.Rectangle? _compactResizeStart;
     private TaskbarEdge _compactDock;
     private uint _compactDpi;
+    private string? _compactDisplay;
     private bool UsesNativeStartBounds => !_preview || _verifyCompactPresentation;
     private bool WantsCompact => Document.Preferences.StartMenuMode == StartMenuMode.Compact;
 
@@ -55,15 +56,16 @@ public partial class MainWindow
         _compactArea = area;
         _compactDock = dock;
         _compactDpi = dpi;
-        var p = Document.Preferences;
-        var target = CompactMenuBounds.Place(area, dock, new(p.CompactMenuWidth, p.CompactMenuHeight), dpi);
+        _compactDisplay = screen.DeviceName;
+        var preferred = Document.Preferences.CompactSizeFor(_compactDisplay);
+        var target = CompactMenuBounds.Place(area, dock, new(preferred.Width, preferred.Height), dpi);
         Native.SetWindowPos(handle, after, target.X, target.Y, target.Width, target.Height, flags);
         // The first move can cross a DPI boundary while the HWND is still hidden.
         var newDpi = CompactDpi(handle);
         if (newDpi != dpi)
         {
             _compactDpi = newDpi;
-            target = CompactMenuBounds.Place(area, dock, new(p.CompactMenuWidth, p.CompactMenuHeight), newDpi);
+            target = CompactMenuBounds.Place(area, dock, new(preferred.Width, preferred.Height), newDpi);
             Native.SetWindowPos(handle, after, target.X, target.Y, target.Width, target.Height, flags);
         }
         return _compactBounds = target;
@@ -161,9 +163,12 @@ public partial class MainWindow
         if (current.IsEmpty || current.Size == previous.Size) return;
         var p = Document.Preferences;
         // An axis limited by the current monitor keeps its preferred size
-        // when only the other axis was deliberately changed.
-        if (current.Width != previous.Width) p.CompactMenuWidth = CompactMenuBounds.ToDips(current.Width, _compactDpi);
-        if (current.Height != previous.Height) p.CompactMenuHeight = CompactMenuBounds.ToDips(current.Height, _compactDpi);
+        // when only the other axis was deliberately changed. The size is
+        // remembered for this display and becomes the fallback for new ones.
+        var preferred = p.CompactSizeFor(_compactDisplay);
+        p.RememberCompactSize(_compactDisplay,
+            current.Width != previous.Width ? CompactMenuBounds.ToDips(current.Width, _compactDpi) : preferred.Width,
+            current.Height != previous.Height ? CompactMenuBounds.ToDips(current.Height, _compactDpi) : preferred.Height);
         TrySaveLayout(recordHistory: false);
     }
 

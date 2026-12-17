@@ -33,6 +33,8 @@ public sealed class LayoutDocument
         if (!Enum.IsDefined(Preferences.StartMenuMode)) Preferences.StartMenuMode = StartMenuMode.Fullscreen;
         if (Preferences.CompactMenuWidth <= 0) Preferences.CompactMenuWidth = ReStart.Core.Preferences.DefaultCompactWidth;
         if (Preferences.CompactMenuHeight <= 0) Preferences.CompactMenuHeight = ReStart.Core.Preferences.DefaultCompactHeight;
+        Preferences.CompactMenuSizes = (Preferences.CompactMenuSizes ?? []).Where(e => !string.IsNullOrWhiteSpace(e.Key) && e.Key.Length <= 64 && e.Value is { Width: > 0, Height: > 0 })
+            .TakeLast(ReStart.Core.Preferences.MaximumCompactDisplays).ToDictionary(e => e.Key, e => e.Value, StringComparer.Ordinal);
         Preferences.CompactBackgroundOpacity = double.IsFinite(Preferences.CompactBackgroundOpacity)
             ? Math.Clamp(Preferences.CompactBackgroundOpacity, 0, 1) : ReStart.Core.Preferences.DefaultCompactBackgroundOpacity;
         if (ReleaseVersion.Parse(SavedWithAppVersion) == null) SavedWithAppVersion = "";

@@ -17,6 +17,33 @@ public sealed class Preferences
     public int CompactMenuWidth { get; set; } = DefaultCompactWidth;
     /// <summary>Gets or sets the last user-selected Compact height in device-independent pixels.</summary>
     public int CompactMenuHeight { get; set; } = DefaultCompactHeight;
+    /// <summary>Gets or sets the Compact sizes chosen on each display, keyed by Windows display device name such as <c>\\.\DISPLAY2</c>; at most <see cref="MaximumCompactDisplays"/> are kept.</summary>
+    public Dictionary<string, CompactMenuSize> CompactMenuSizes { get; set; } = [];
+    /// <summary>Gets the number of displays whose Compact size is remembered.</summary>
+    public const int MaximumCompactDisplays = 8;
+
+    /// <summary>Gets the Compact size to open with on a display.</summary>
+    /// <param name="display">Windows display device name, or null when unknown.</param>
+    /// <returns>The size last chosen on that display, otherwise the most recent size chosen anywhere, in device-independent pixels.</returns>
+    public CompactMenuSize CompactSizeFor(string? display)
+        => display != null && CompactMenuSizes != null && CompactMenuSizes.TryGetValue(display, out var size) && size.Width > 0 && size.Height > 0
+            ? size : new(CompactMenuWidth, CompactMenuHeight);
+
+    /// <summary>Remembers a user-chosen Compact size for a display and as the fallback for displays not seen before.</summary>
+    /// <param name="display">Windows display device name, or null to update only the fallback.</param>
+    /// <param name="width">Width in device-independent pixels; ignored unless positive.</param>
+    /// <param name="height">Height in device-independent pixels; ignored unless positive.</param>
+    public void RememberCompactSize(string? display, int width, int height)
+    {
+        if (width <= 0 || height <= 0) return;
+        CompactMenuWidth = width; CompactMenuHeight = height;
+        if (string.IsNullOrWhiteSpace(display) || display.Length > 64) return;
+        CompactMenuSizes ??= [];
+        CompactMenuSizes.Remove(display);
+        while (CompactMenuSizes.Count >= MaximumCompactDisplays) CompactMenuSizes.Remove(CompactMenuSizes.Keys.First());
+        CompactMenuSizes[display] = new(width, height);
+    }
+
     /// <summary>Gets or sets a legacy tablet preference retained for layout compatibility; current shell integration ignores it. False by default.</summary>
     public bool TabletFeaturesEnabled { get; set; }
     /// <summary>Gets or sets a legacy keyboard-policy preference retained for layout compatibility; current shell integration ignores it. False by default.</summary>
@@ -132,3 +159,8 @@ public sealed class Preferences
     /// <summary>Gets or sets six or eight logical cells per tile group.</summary>
     public int Columns { get; set; } = 6;
 }
+
+/// <summary>A Compact Start size in device-independent pixels.</summary>
+/// <param name="Width">Width; positive.</param>
+/// <param name="Height">Height; positive.</param>
+public sealed record CompactMenuSize(int Width, int Height);

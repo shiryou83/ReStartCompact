@@ -149,6 +149,9 @@ public partial class MainWindow
             Require(saved.Preferences.CompactMenuWidth == (expected.Width == initial.Width ? 640 : CompactMenuBounds.ToDips(expected.Width, dpi)) &&
                 saved.Preferences.CompactMenuHeight == (expected.Height == initial.Height ? 480 : CompactMenuBounds.ToDips(expected.Height, dpi)),
                 "The final user resize was not saved in logical units.");
+            Require(fixture._compactDisplay != null && saved.Preferences.CompactMenuSizes.TryGetValue(fixture._compactDisplay, out var remembered)
+                && remembered == new CompactMenuSize(saved.Preferences.CompactMenuWidth, saved.Preferences.CompactMenuHeight)
+                && saved.Preferences.CompactSizeFor(@"\\.\NOT-A-DISPLAY") == remembered, "The resize was not remembered for its display or lost its fallback for new displays.");
             Require(saved.Groups.Select(group => group.Name).SequenceEqual(["Clock group", "Distant group"]) &&
                 saved.Groups[1].Tiles[0].IsFolder && fixture._liveLabels.Single().Text.Text.Length > 0, "The resize changed the groups, folder, or live clock.");
 
